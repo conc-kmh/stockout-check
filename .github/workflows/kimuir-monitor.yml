@@ -65,5 +65,6 @@ jobs:
           STOCK_SOURCE_SHEET_ID: none
           OPTION_COLUMN_MODE: size       # 상품등록 옵션 칸을 사이즈만 (색은 묶음)
           TAB_LAYOUT: "on"              # 탭 순서·색·숨김 자동 정리
+          COMPETITOR_SLACK: "on"        # 경쟁 상품 슬랙: 변화 바로 + 매일 오전 9시 요약
           MONITOR_MODE: ${{ github.event.inputs.mode || 'viewer' }}
         run: node collect_viewers.js
