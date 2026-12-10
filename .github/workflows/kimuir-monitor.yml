@@ -63,6 +63,7 @@ jobs:
           BRAND_LABEL: 키뮤어
           RAW_FOLDER_ID: 1YblDfxwwVVLeQ6aApJjqOHgVGQKRLv4L
           STOCK_SOURCE_SHEET_ID: none
+          OPTION_COLUMN_MODE: size       # 상품등록 옵션 칸을 사이즈만 (색은 묶음)
           TAB_LAYOUT: "on"              # 탭 순서·색·숨김 자동 정리
           MONITOR_MODE: ${{ github.event.inputs.mode || 'viewer' }}
         run: node collect_viewers.js
