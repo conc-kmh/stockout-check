@@ -7,7 +7,8 @@
 #   메인 시트 '브라우저_수집' 탭에 적어 두면 이 실행이 읽어 기록합니다.
 # - 필요한 설정 (Settings → Secrets and variables → Actions)
 #     Secrets  : GOOGLE_SERVICE_ACCOUNT_JSON, SLACK_WEBHOOK (모든 알림 한 채널)
-#     Variables: OPERATING_SPREADSHEET_ID (메인 시트 ID), BRAND_SLUG (musinsa.com/brand/○○○ 의 ○○○)
+#     Variables: OPERATING_SPREADSHEET_ID (메인 시트 ID)
+# - 수집 대상: 메인 시트 '상품등록' 탭 중 '시즌설정'에서 ON인 시즌 상품 (무신사엔 시즌 태그 없음)
 # ============================================================
 name: 키뮤어 무신사 모니터링
 
@@ -57,7 +58,8 @@ jobs:
           VIEWER_SPREADSHEET_ID: ${{ vars.OPERATING_SPREADSHEET_ID }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
           SLACK_WEBHOOK_STOCK: ${{ secrets.SLACK_WEBHOOK }}
-          BRAND_SLUG: ${{ vars.BRAND_SLUG }}
+          BRAND_SLUG: kiimuir            # musinsa.com/brand/kiimuir
+          LISTING_SOURCE: registry       # 무신사에 시즌 태그가 없어 '상품등록' 탭 상품을 수집 대상으로 씀
           BRAND_LABEL: 키뮤어
           RAW_FOLDER_ID: 1YblDfxwwVVLeQ6aApJjqOHgVGQKRLv4L
           STOCK_SOURCE_SHEET_ID: none
