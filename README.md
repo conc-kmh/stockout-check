@@ -22,6 +22,10 @@
 | Secret | `GOOGLE_SERVICE_ACCOUNT_JSON` | 수집 계정(sheet-writer) 키 |
 | Secret | `SLACK_WEBHOOK` | 키뮤어 슬랙 채널 웹훅 (모든 알림) |
 | Variable | `OPERATING_SPREADSHEET_ID` | 메인 시트 ID |
-| Variable | `BRAND_SLUG` | 무신사 브랜드 주소 musinsa.com/brand/○○○ 의 ○○○ |
 
 비밀값은 코드·채팅에 적지 않고 위 설정에만 넣습니다.
+
+## 수집 대상
+- 메인 시트 **'상품등록'** 탭에 넣은 상품만 수집합니다 (`LISTING_SOURCE: registry`). 키뮤어는 무신사에 시즌 태그가 없어서 시즌은 우리가 상품등록 A열에 정합니다.
+- '시즌설정' 탭에서 B열이 ON인 시즌만 수집합니다. D열(상품등록 체크) = 슬랙 알림 ON/OFF.
+- 브랜드 주소(`kiimuir`)·이름·폴더 같은 고정값은 `kimuir-monitor.yml`의 env에 있습니다.
