@@ -1,0 +1,65 @@
+# ============================================================
+# 키뮤어 무신사 모니터링 (보는 사람 수·좋아요·판매·품절)
+# - 코드는 코드그라피와 같은 공개 저장소 5jjung/data-collector 의 viewer-monitor 를 그대로 가져와 씁니다.
+#   (고친 내용이 두 브랜드에 같이 적용됨. 브랜드 차이는 아래 env 값으로만 나눔)
+# - 실행: 키뮤어 메인 시트 Apps Script(github_trigger.gs)가 매시 07분/37분에 실행시킵니다.
+# - 보는 사람 수·품절 정보: 중앙 노트북 크롬의 키뮤어 수집기(Tampermonkey)가 매시 00분/30분에
+#   메인 시트 '브라우저_수집' 탭에 적어 두면 이 실행이 읽어 기록합니다.
+# - 필요한 설정 (Settings → Secrets and variables → Actions)
+#     Secrets  : GOOGLE_SERVICE_ACCOUNT_JSON, SLACK_WEBHOOK (모든 알림 한 채널)
+#     Variables: OPERATING_SPREADSHEET_ID (메인 시트 ID), BRAND_SLUG (musinsa.com/brand/○○○ 의 ○○○)
+# ============================================================
+name: 키뮤어 무신사 모니터링
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '수동 실행 대상'
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - stock
+          - viewer
+
+concurrency:
+  group: kimuir-musinsa-monitor
+  cancel-in-progress: false
+
+jobs:
+  check-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: viewer-monitor
+    steps:
+      - name: 공통 코드 가져오기 (5jjung/data-collector)
+        uses: actions/checkout@v4
+        with:
+          repository: 5jjung/data-collector
+          ref: main
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 패키지 설치
+        run: npm install
+      - name: Playwright 브라우저 설치
+        run: npx playwright install --with-deps chromium
+      - name: 키뮤어 모니터링 실행
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          VIEWER_SPREADSHEET_ID: ${{ vars.OPERATING_SPREADSHEET_ID }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_WEBHOOK_STOCK: ${{ secrets.SLACK_WEBHOOK }}
+          BRAND_SLUG: ${{ vars.BRAND_SLUG }}
+          BRAND_LABEL: 키뮤어
+          RAW_FOLDER_ID: 1YblDfxwwVVLeQ6aApJjqOHgVGQKRLv4L
+          STOCK_SOURCE_SHEET_ID: none
+          MONITOR_MODE: ${{ github.event.inputs.mode || 'viewer' }}
+        run: node collect_viewers.js
