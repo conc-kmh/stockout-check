@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         무신사 보는사람수·품절 크롬 수집기 (키뮤어)
 // @namespace    kimuir-musinsa-monitor
-// @version      1.3.1
+// @version      1.3.2
 // @description  열어 둔 무신사 탭에서 30분마다 보는 사람 수·판매 상태·옵션 재고·누적 구매/조회 수·가격/카테고리/리뷰/배송을 확인해 구글 시트로 보냅니다.
 // @match        https://www.musinsa.com/*
 // @grant        GM_xmlhttpRequest
@@ -75,24 +75,51 @@
   // ─────────────────────────────────────────────────────────
   // 설정값(웹 앱 주소, 비밀 키) 읽기 — 없으면 입력창을 띄움
   // ─────────────────────────────────────────────────────────
+  // [1.3.2] 크롬이 prompt() 창을 막는 경우가 있어서, 화면 오른쪽 아래에 입력칸을 직접 띄움
+  let panel = null;
+  function showConfigPanel(url, key) {
+    if (panel) return;
+    panel = document.createElement('div');
+    panel.style.cssText =
+      'position:fixed;right:12px;bottom:84px;z-index:2147483647;padding:12px;border-radius:10px;width:340px;' +
+      'font:13px/1.5 sans-serif;color:#111;background:#fff;border:2px solid #f57c00;box-shadow:0 4px 16px rgba(0,0,0,.25)';
+    panel.innerHTML =
+      '<div style="font-weight:bold;margin-bottom:6px">키뮤어 수집기 설정</div>' +
+      '<div>① Apps Script 웹 앱 주소 (…/exec)</div>' +
+      '<input id="km-url" style="width:100%;box-sizing:border-box;margin:2px 0 8px;padding:4px">' +
+      '<div>② 비밀 키 (스크립트 속성 SHARED_KEY)</div>' +
+      '<input id="km-key" style="width:100%;box-sizing:border-box;margin:2px 0 8px;padding:4px">' +
+      '<button id="km-save" style="padding:4px 12px;margin-right:6px">저장</button>' +
+      '<button id="km-close" style="padding:4px 12px">닫기</button>' +
+      '<div id="km-msg" style="color:#b00020;margin-top:6px"></div>';
+    document.body.appendChild(panel);
+    panel.querySelector('#km-url').value = url || '';
+    panel.querySelector('#km-key').value = key || '';
+    panel.querySelector('#km-close').onclick = () => { panel.remove(); panel = null; };
+    panel.querySelector('#km-save').onclick = () => {
+      const u = panel.querySelector('#km-url').value.trim();
+      const k = panel.querySelector('#km-key').value.trim();
+      if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(u)) { panel.querySelector('#km-msg').textContent = '주소 모양이 달라요 (https://script.google.com/…/exec)'; return; }
+      if (!k) { panel.querySelector('#km-msg').textContent = '비밀 키를 넣어 주세요'; return; }
+      GM_setValue('webAppUrl', u);
+      GM_setValue('sharedKey', k);
+      panel.remove(); panel = null;
+      setBadge('설정 저장됨 — 바로 수집 시작', 'rgba(27,94,32,.9)');
+      setTimeout(() => tick(true), 500);
+    };
+  }
   function getConfig(force) {
-    let url = GM_getValue('webAppUrl', '');
-    let key = GM_getValue('sharedKey', '');
-    if (force || !url) {
-      const v = prompt('[무신사 수집기] Apps Script 웹 앱 주소를 붙여 넣어 주세요\n(https://script.google.com/macros/s/..../exec)', url);
-      if (v === null) return null;
-      url = v.trim();
-      GM_setValue('webAppUrl', url);
-    }
-    if (force || !key) {
-      const v = prompt('[무신사 수집기] 비밀 키를 붙여 넣어 주세요\n(Apps Script에서 setupKey 실행 로그에 나온 값)', key);
-      if (v === null) return null;
-      key = v.trim();
-      GM_setValue('sharedKey', key);
+    const url = GM_getValue('webAppUrl', '');
+    const key = GM_getValue('sharedKey', '');
+    if (force || !url || !key) {
+      showConfigPanel(url, key);
+      setBadge('설정 필요 — 위 입력칸에 주소·비밀 키를 넣어 주세요', '#f57c00');
+      return null;
     }
     // 회사(구글 워크스페이스) 계정은 주소에 /a/macros/회사도메인/ 이 들어가서 두 모양 모두 허용 [1.0.1]
-    if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(url) || !key) {
-      setBadge('설정이 올바르지 않아요 (Tampermonkey 메뉴 → 설정 다시 입력)', '#b00020');
+    if (!/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(url)) {
+      showConfigPanel(url, key);
+      setBadge('설정이 올바르지 않아요 — 위 입력칸에서 다시 넣어 주세요', '#b00020');
       return null;
     }
     return { url, key };
