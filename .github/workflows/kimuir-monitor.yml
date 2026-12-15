@@ -66,5 +66,6 @@ jobs:
           OPTION_COLUMN_MODE: size       # 상품등록 옵션 칸을 사이즈만 (색은 묶음)
           TAB_LAYOUT: "on"              # 탭 순서·색·숨김 자동 정리
           COMPETITOR_SLACK: "on"        # 경쟁 상품 슬랙: 변화 바로 + 매일 오전 9시 요약
+          SALES_FLOW_ALERT: "on"        # 시청자 50명 알림 대신 판매 흐름(오늘 vs 어제 같은 시각), 평일 10·13·16·18시
           MONITOR_MODE: ${{ github.event.inputs.mode || 'viewer' }}
         run: node collect_viewers.js
