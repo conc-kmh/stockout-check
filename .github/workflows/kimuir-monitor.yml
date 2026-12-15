@@ -58,6 +58,7 @@ jobs:
           VIEWER_SPREADSHEET_ID: ${{ vars.OPERATING_SPREADSHEET_ID }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
           SLACK_WEBHOOK_STOCK: ${{ secrets.SLACK_WEBHOOK }}
+          SLACK_WEBHOOK_WATCHDOG: ${{ secrets.SLACK_WEBHOOK_WATCHDOG }}   # 크롬 수집 2시간 끊김 → 담당자 개인 슬랙 (없으면 꺼짐)
           BRAND_SLUG: kiimuir            # musinsa.com/brand/kiimuir
           LISTING_SOURCE: registry       # 무신사에 시즌 태그가 없어 '상품등록' 탭 상품을 수집 대상으로 씀
           BRAND_LABEL: 키뮤어
